@@ -150,8 +150,8 @@ std::unique_ptr<gpu_table_representation> gpu_table_representation::adopt_compac
   cucascade::memory::memory_space& memory_space,
   ::cuda::stream_ref writer_stream)
 {
-  auto rep                     = make_written_on(std::move(table), memory_space, writer_stream);
-  rep->_default_allocator_copy = true;
+  auto rep = make_written_on(std::move(table), memory_space, writer_stream);
+  rep->_owns_compact_default_allocator_table = true;
   return rep;
 }
 
@@ -217,7 +217,7 @@ std::unique_ptr<cudf::table> gpu_table_representation::release_table(::cuda::str
     // Rebind so the returned table's frees stay stream-ordered behind the caller's reads.
     rebind_table(std::get<std::unique_ptr<cudf::table>>(_table), stream);
   }
-  _default_allocator_copy = false;
+  _owns_compact_default_allocator_table = false;
   return std::move(std::get<std::unique_ptr<cudf::table>>(_table));
 }
 

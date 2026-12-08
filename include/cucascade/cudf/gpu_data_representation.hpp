@@ -160,7 +160,7 @@ class gpu_table_representation : public idata_representation {
   /// adopt_compact_written_on().
   [[nodiscard]] bool owns_compact_default_allocator_table() const noexcept
   {
-    return _default_allocator_copy;
+    return _owns_compact_default_allocator_table;
   }
 
   /// Backward-compatible name for owns_compact_default_allocator_table().
@@ -399,7 +399,7 @@ class gpu_table_representation : public idata_representation {
   /// Event recorded on the most recent writer stream and created on the device returned by
   /// get_device_id(); null while the writer is unknown.
   cudaEvent_t _writer_event{nullptr};
-  bool _default_allocator_copy{false};
+  bool _owns_compact_default_allocator_table{false};
 };
 
 template <typename Owner>
