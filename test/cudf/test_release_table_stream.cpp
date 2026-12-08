@@ -583,6 +583,24 @@ TEST_CASE("default-allocator copy provenance belongs to the copied table",
   CHECK_FALSE(copy->owns_default_allocator_copy());
 }
 
+TEST_CASE("default-allocator adoption records provenance without copying",
+          "[release_table][column_alloc_size]")
+{
+  auto const stream = shared_stream();
+  auto& space       = *shared_gpu_space();
+  auto source       = make_patterned_table(stream);
+  auto table = std::make_unique<cudf::table>(source->view(), stream, space.get_default_allocator());
+  auto const* buffer = table->view().column(0).head();
+
+  auto adopted =
+    gpu_table_representation::adopt_compact_written_on(std::move(table), space, stream);
+  REQUIRE(adopted->owns_compact_default_allocator_table());
+  CHECK(adopted->get_writer_event() != nullptr);
+  CHECK(adopted->get_table_view().column(0).head() == buffer);
+  REQUIRE(adopted->release_table(stream));
+  CHECK_FALSE(adopted->owns_compact_default_allocator_table());
+}
+
 TEST_CASE("release_table rebinds owned-table buffers to the release stream",
           "[release_table][stream]")
 {

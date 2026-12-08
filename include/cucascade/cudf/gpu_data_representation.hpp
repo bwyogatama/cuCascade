@@ -140,10 +140,33 @@ class gpu_table_representation : public idata_representation {
     cucascade::memory::memory_space& memory_space,
     ::cuda::stream_ref stream);
 
-  /// True when this representation still owns the table made by copy_written_on().
-  [[nodiscard]] bool owns_default_allocator_copy() const noexcept
+  /**
+   * @brief Adopt a compact table written with the space's default allocator.
+   *
+   * @pre Every nonempty device buffer, including child data and null masks, was allocated
+   *      with @p memory_space's default allocator. The caller produced owning columns with
+   *      compact, zero-based logical buffers, with no spare capacity or sliced storage.
+   *
+   * This records allocator provenance supplied by the producer. Use make_written_on() when
+   * the producer cannot establish either precondition. Like make_written_on(), @p writer_stream
+   * must be the stream on which writes to the table were last enqueued.
+   */
+  [[nodiscard]] static std::unique_ptr<gpu_table_representation> adopt_compact_written_on(
+    std::unique_ptr<cudf::table>&& table,
+    cucascade::memory::memory_space& memory_space,
+    ::cuda::stream_ref writer_stream);
+
+  /// True when this representation still owns a table from copy_written_on() or
+  /// adopt_compact_written_on().
+  [[nodiscard]] bool owns_compact_default_allocator_table() const noexcept
   {
     return _default_allocator_copy;
+  }
+
+  /// Backward-compatible name for owns_compact_default_allocator_table().
+  [[nodiscard]] bool owns_default_allocator_copy() const noexcept
+  {
+    return owns_compact_default_allocator_table();
   }
 
   /**

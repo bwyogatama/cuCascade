@@ -142,7 +142,15 @@ std::unique_ptr<gpu_table_representation> gpu_table_representation::copy_written
   validate_stream_device(stream, memory_space.get_device_id());
   rmm::cuda_set_device_raii const device_guard{rmm::cuda_device_id{memory_space.get_device_id()}};
   auto table = std::make_unique<cudf::table>(view, stream, memory_space.get_default_allocator());
-  auto rep   = make_written_on(std::move(table), memory_space, stream);
+  return adopt_compact_written_on(std::move(table), memory_space, stream);
+}
+
+std::unique_ptr<gpu_table_representation> gpu_table_representation::adopt_compact_written_on(
+  std::unique_ptr<cudf::table>&& table,
+  cucascade::memory::memory_space& memory_space,
+  ::cuda::stream_ref writer_stream)
+{
+  auto rep                     = make_written_on(std::move(table), memory_space, writer_stream);
   rep->_default_allocator_copy = true;
   return rep;
 }
